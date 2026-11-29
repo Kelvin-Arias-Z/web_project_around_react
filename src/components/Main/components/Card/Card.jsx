@@ -1,18 +1,23 @@
+import { useContext } from "react";
+import CurrentUserContext from "../../../../contexts/CurrentUserContext.js";
 import ImagePopup from "../ImagePopup/ImagePopup.jsx";
-import RemoveCard from "../RemoveCard/RemoveCard.jsx";
 
 export default function Card(props) {
+  const { currentUser } = useContext(CurrentUserContext);
   const { name, link, isLiked } = props.card;
-  const { handleOpenPopup } = props;
-
+  const isOwn = props.card.owner === currentUser._id;
+  const { handleOpenPopup, onCardLike, onCardDelete } = props;
+  function handleLikeClick() {
+    onCardLike(props.card);
+  }
+  function handleDeleteClick() {
+    onCardDelete(props.card);
+  }
   const imageComponent = {
-  title: null,
-  children: <ImagePopup card={props.card} />,
-};
-const removeCardPopup = {
-  title: "¿Estás seguro?",
-  children: <RemoveCard />,
-};
+    title: null,
+    children: <ImagePopup card={props.card} />,
+  };
+
   return (
     <li className="card">
       <img
@@ -21,12 +26,14 @@ const removeCardPopup = {
         alt={name}
         onClick={() => handleOpenPopup(imageComponent)}
       />
-      <button
-        aria-label="Eliminar tarjeta"
-        className="card__delete-button"
-        type="button"
-        onClick={() => handleOpenPopup(removeCardPopup)}
-      />
+      {isOwn && (
+        <button
+          aria-label="Eliminar tarjeta"
+          className="card__delete-button"
+          type="button"
+          onClick={handleDeleteClick}
+        />
+      )}
       <div className="card__description">
         <h2 className="card__title">{name}</h2>
         <button
@@ -35,8 +42,9 @@ const removeCardPopup = {
             isLiked ? "card__like-button_is-active" : ""
           }`}
           type="button"
+          onClick={handleLikeClick}
         />
       </div>
     </li>
   );
-} 
+}

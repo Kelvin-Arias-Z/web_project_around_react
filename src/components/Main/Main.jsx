@@ -1,114 +1,92 @@
-import { useState } from "react";
+import { useContext } from "react";
+import CurrentUserContext from "../../contexts/CurrentUserContext.js";
+
 import Popup from "./components/Popup/Popup.jsx";
 import NewCard from "./components/form/NewCard/NewCard.jsx";
-import avatar from "../../images/avatar.jpg";
 import EditProfile from "./components/form/EditProfile/EditProfile.jsx";
 import EditAvatar from "./components/form/EditAvatar/EditAvatar.jsx";
 import Card from "./components/Card/Card.jsx";
 
-const cards = [
-  {
-    isLiked: false,
-    _id: "5d1f0611d321eb4bdcd707dd",
-    name: "Yosemite Valley",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_yosemite.jpg",
-    owner: "5d1f0611d321eb4bdcd707dd",
-    createdAt: "2019-07-05T08:10:57.741Z",
-  },
-  {
-    isLiked: false,
-    _id: "5d1f064ed321eb4bdcd707de",
-    name: "Lake Louise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lake-louise.jpg",
-    owner: "5d1f0611d321eb4bdcd707dd",
-    createdAt: "2019-07-05T08:11:58.324Z",
-  },
-];
+export default function Main({
+  popup,
+  onOpenPopup,
+  onClosePopup,
+  cards,
+  onCardLike,
+  onCardDelete,
+  onAddPlaceSubmit,
+}) {
+  const { currentUser } = useContext(CurrentUserContext);
+  const newCardPopup = {
+    title: "Nuevo lugar",
+    children: <NewCard onAddPlaceSubmit={onAddPlaceSubmit} />,
+  };
+  const editProfilePopup = {
+    title: "Editar perfil",
+    children: <EditProfile />,
+  };
 
-console.log(cards);
+  const editAvatarPopup = {
+    title: "Cambiar foto de perfil",
+    children: <EditAvatar />,
+  };
 
-export default function Main() {
-    const [popup, setPopup] = useState(null);
-
-const newCardPopup = {
-  title: "Nuevo lugar",
-  children: <NewCard />,
-};
-
-const editProfilePopup = {
-  title: "Editar perfil",
-  children: <EditProfile />,
-};
-
-const editAvatarPopup = {
-  title: "Cambiar foto de perfil",
-  children: <EditAvatar />,
-};
-
-function handleOpenPopup(popup) {
-  setPopup(popup);
-}
-
-function handleClosePopup() {
-  setPopup(null);
-}
   return (
     <main className="content">
       <section className="profile page__section">
         <div className="profile__avatar-container">
           <img
             className="profile__image"
-            src={avatar}
+            src={currentUser.avatar}
             alt="Avatar"
           />
           <button
             className="profile__avatar-edit-button"
             type="button"
             aria-label="Cambiar fotografía de perfil"
-            onClick={() => handleOpenPopup(editAvatarPopup)}
+            onClick={() => onOpenPopup(editAvatarPopup)}
           />
         </div>
 
         <div className="profile__info">
-          <h1 className="profile__title">Jacques Cousteau</h1>
+          <h1 className="profile__title">{currentUser.name}</h1>
 
           <button
             aria-label="Editar perfil"
             className="profile__edit-button"
             type="button"
-            onClick={() => handleOpenPopup(editProfilePopup)}
+            onClick={() => onOpenPopup(editProfilePopup)}
           />
 
-          <p className="profile__description">Explorador</p>
+          <p className="profile__description">{currentUser.about}</p>
         </div>
 
         <button
           aria-label="Agregar tarjeta"
           className="profile__add-button"
           type="button"
-          onClick={() => handleOpenPopup(newCardPopup)}
+          onClick={() => onOpenPopup(newCardPopup)}
         />
       </section>
 
-        <section className="cards page__section">
-            <ul className="cards__list">
-                {cards.map((card) => (
-  <Card
-    key={card._id}
-    card={card}
-    handleOpenPopup={handleOpenPopup}
-  />
-))}
-            </ul>
-        </section>
+      <section className="cards page__section">
+        <ul className="cards__list">
+          {cards.map((card) => (
+            <Card
+              key={card._id}
+              card={card}
+              handleOpenPopup={onOpenPopup}
+              onCardLike={onCardLike}
+              onCardDelete={onCardDelete}
+            />
+          ))}
+        </ul>
+      </section>
       {popup && (
-  <Popup
-    onClose={handleClosePopup}
-    title={popup.title}
-  >
-    {popup.children}
-  </Popup>
-)}
+        <Popup onClose={onClosePopup} title={popup.title}>
+          {popup.children}
+        </Popup>
+      )}
     </main>
   );
 }
